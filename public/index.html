@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f4f4f4;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 10px;
+            border-top: 1px solid #ddd;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <h1>Users Table</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Gender</th>
+                <th>Edit</th>
+                <th>Delete</th>
+            </tr>
+        </thead>
+        <tbody id="user-table"></tbody>
+    </table>
+
+    <footer id="dynamic-footer"></footer>
+
+    <script>
+        // Fetch user data from the API and populate the table
+        fetch('http://localhost:7000/users')
+            .then(response => response.json())
+            .then(data => {
+                const tableBody = document.getElementById('user-table');
+                if (data.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="4">No users found</td></tr>';
+                    return;
+                }
+                data.forEach(user => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${user.name}</td>
+                        <td>${user.gender.charAt(0).toUpperCase() + user.gender.slice(1)}</td>
+                        <td><button class="edit-btn" disabled>Edit</button></td>
+                        <td><button class="delete-btn" disabled>Delete</button></td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            })
+            .catch(err => {
+                console.error('Error fetching users:', err);
+                document.getElementById('user-table').innerHTML = '<tr><td colspan="4">Error loading users</td></tr>';
+            });
+
+        // Add current year and full date dynamically to the footer
+        const footer = document.getElementById('dynamic-footer');
+        const currentDate = new Date();
+        footer.innerHTML = `&copy; Copyright ${currentDate.getFullYear()} ${currentDate.toString()}`;
+    </script>
+</body>
+</html>
+
